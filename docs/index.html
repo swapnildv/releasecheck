@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>releasecheck: know what to test before you release</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 17px/1.6 system-ui, sans-serif; max-width: 680px; margin: 3rem auto; padding: 0 1rem; }
+  pre { background: #8882; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+</style>
+</head>
+<body>
+<h1>releasecheck</h1>
+<p>Know what to test before you release. Map folders to business features once, then get a checklist for every release.</p>
+<h2>Quick start</h2>
+<pre>pipx install git+https://github.com/swapnildv/releasecheck.git
+releasecheck init
+releasecheck</pre>
+<h2>What you get</h2>
+<ul>
+  <li>Affected features, ordered by risk, with their owners</li>
+  <li>Your team's manual checks for each one</li>
+  <li>Changed files that nobody has mapped yet</li>
+</ul>
+<p>It runs on your machine. It matches file paths only, so it does not prove a release is safe.</p>
+<h2>Roadmap</h2>
+<ul>
+  <li>Markdown output for pull requests</li>
+  <li>Suggested areas for unmapped files</li>
+</ul>
+</body>
+</html>

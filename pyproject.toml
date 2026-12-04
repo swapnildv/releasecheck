@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "releasecheck"
+version = "0.1.0"
+description = "See which business areas a release touches and what to test, in a local browser report"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+keywords = ["release", "impact-analysis", "testing", "checklist", "git", "cli"]
+dependencies = ["PyYAML>=6", "wcmatch>=8.5"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+releasecheck = "releasecheck.cli:main"
