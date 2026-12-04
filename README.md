@@ -1,4 +1,12 @@
-# releasecheck
+<p align="center"><img src="docs/logo.svg" width="96" alt="releasecheck logo"></p>
+
+<h1 align="center">releasecheck</h1>
+
+<p align="center"><b>Know what to test before you release.</b><br>
+<a href="https://swapnildv.github.io/releasecheck/">Website</a> ·
+<a href="https://github.com/swapnildv/releasecheck/issues">Issues</a> ·
+built by <a href="https://github.com/swapnildv">@swapnildv</a></p>
+
 
 See which **business features** a release touches and **what to test**, in a report in your browser.
 

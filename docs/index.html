@@ -4,30 +4,111 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>releasecheck: know what to test before you release</title>
+<meta name="description" content="Map folders to features once, then get a local test checklist for every branch.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <style>
-  :root { color-scheme: light dark; }
-  body { font: 17px/1.6 system-ui, sans-serif; max-width: 680px; margin: 3rem auto; padding: 0 1rem; }
-  pre { background: #8882; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+  :root { color-scheme: dark; --bg:#070b14; --card:#0d1424; --line:#1e293b; --text:#e2e8f0; --dim:#94a3b8; --a:#34d399; --b:#22d3ee;
+          --mono: ui-monospace, "Cascadia Code", Consolas, monospace; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.6 system-ui, sans-serif; color:var(--text);
+         background: radial-gradient(900px 500px at 50% -100px, #10b98133, transparent), var(--bg); }
+  .wrap { max-width:980px; margin:0 auto; padding:0 1.25rem; }
+  a { color:var(--b); text-decoration:none; } a:hover { text-decoration:underline; }
+  nav { display:flex; align-items:center; justify-content:space-between; padding:1.25rem 0; font-family:var(--mono); }
+  .brand { display:flex; align-items:center; gap:.6rem; color:var(--text); font-weight:700; }
+  header { text-align:center; padding:3rem 0 2rem; }
+  h1 { font-size:clamp(2.2rem, 6vw, 3.8rem); line-height:1.1; margin:1.25rem 0; letter-spacing:-.02em; }
+  .grad { background:linear-gradient(90deg, var(--a), var(--b)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { color:var(--dim); font-size:1.15rem; max-width:620px; margin:0 auto 2rem; }
+  .install { display:flex; align-items:center; gap:.75rem; max-width:720px; margin:0 auto; text-align:left;
+             background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.7rem .8rem; }
+  .install code { flex:1; overflow-x:auto; white-space:nowrap; font:14px var(--mono); }
+  button { font:600 13px var(--mono); cursor:pointer; border:0; border-radius:8px; padding:.45rem .8rem;
+           color:#04130d; background:linear-gradient(90deg, var(--a), var(--b)); }
+  h2 { margin:4rem 0 1.25rem; font-size:1.6rem; }
+  .grid { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); }
+  .two { grid-template-columns:repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
+  .card, .window { background:var(--card); border:1px solid var(--line); border-radius:14px; }
+  .card { padding:1.25rem; } .card h3 { margin:0 0 .4rem; font-size:1.05rem; } .card p { margin:0; color:var(--dim); }
+  .window { overflow:hidden; }
+  .bar { padding:.55rem .9rem; border-bottom:1px solid var(--line); font:12px var(--mono); color:var(--dim); }
+  pre { margin:0; padding:1rem; overflow-x:auto; font:13.5px/1.7 var(--mono); }
+  .c { color:#64748b; } .g { color:var(--a); } .r { color:#fb7185; } .y { color:#fbbf24; }
+  footer { margin-top:4rem; padding:2rem 0; border-top:1px solid var(--line); text-align:center; color:var(--dim); font-family:var(--mono); font-size:14px; }
 </style>
 </head>
 <body>
-<h1>releasecheck</h1>
-<p>Know what to test before you release. Map folders to business features once, then get a checklist for every release.</p>
-<h2>Quick start</h2>
-<pre>pipx install git+https://github.com/swapnildv/releasecheck.git
-releasecheck init
-releasecheck</pre>
-<h2>What you get</h2>
-<ul>
-  <li>Affected features, ordered by risk, with their owners</li>
-  <li>Your team's manual checks for each one</li>
-  <li>Changed files that nobody has mapped yet</li>
-</ul>
-<p>It runs on your machine. It matches file paths only, so it does not prove a release is safe.</p>
-<h2>Roadmap</h2>
-<ul>
-  <li>Markdown output for pull requests</li>
-  <li>Suggested areas for unmapped files</li>
-</ul>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./"><img src="logo.svg" width="34" height="34" alt="">releasecheck</a>
+    <a href="https://github.com/swapnildv/releasecheck">GitHub &rarr;</a>
+  </nav>
+
+  <header>
+    <img src="logo.svg" width="96" height="96" alt="releasecheck logo">
+    <h1>Know what to test<br><span class="grad">before you release</span></h1>
+    <p class="sub">Map folders to features once. Get a checklist in your browser for every branch. Runs on your machine and works with repos in any language.</p>
+    <div class="install">
+      <code id="cmd">pipx install git+https://github.com/swapnildv/releasecheck.git</code>
+      <button type="button" id="copy">Copy</button>
+    </div>
+    <p class="c">Requires Python 3.9+, Git and pipx</p>
+  </header>
+
+  <h2>Set it up once</h2>
+  <div class="grid">
+    <div class="window">
+      <div class="bar">releasecheck.yml</div>
+<pre>areas:
+  checkout:
+    paths: ["src/payments/**"]
+    owner: payments-team
+    risk: <span class="r">high</span>
+    check:
+      - Pay with a saved card
+      - Apply a discount code</pre>
+    </div>
+    <div class="window">
+      <div class="bar">terminal</div>
+<pre><span class="c"># create the config, then edit it</span>
+<span class="g">$</span> releasecheck init
+
+<span class="c"># on your feature branch</span>
+<span class="g">$</span> releasecheck
+main -> feature/tax-change:
+1 area(s) affected,
+<span class="y">1 unmapped file(s)</span></pre>
+    </div>
+  </div>
+
+  <h2>What you get</h2>
+  <div class="grid two">
+    <div class="card"><h3>🎯 Affected features</h3><p>Changed files grouped by business area and ordered by risk, with owners.</p></div>
+    <div class="card"><h3>✅ Test checklist</h3><p>Your team's own manual checks, ready to tick off.</p></div>
+    <div class="card"><h3>🔍 Unmapped files</h3><p>Changes nobody has mapped yet are flagged for review by hand.</p></div>
+    <div class="card"><h3>🔒 Stays local</h3><p>No account, no AI and no hosted server. The report is served from your machine.</p></div>
+  </div>
+
+  <h2>Good to know</h2>
+  <p class="sub" style="margin:0">releasecheck matches file paths only, so indirect effects can be missed. It includes committed changes only, and it does not prove a release is safe.</p>
+
+  <h2>Roadmap</h2>
+  <div class="grid">
+    <div class="card"><h3>Markdown output</h3><p>Paste the checklist into pull requests.</p></div>
+    <div class="card"><h3>Map suggestions</h3><p>Suggested areas for unmapped files.</p></div>
+  </div>
+
+  <footer>
+    &lt;/&gt; built by <a href="https://github.com/swapnildv">@swapnildv</a> &middot; MIT licensed &middot;
+    <a href="https://github.com/swapnildv/releasecheck/issues">report an issue</a>
+  </footer>
+</div>
+<script>
+  const button = document.getElementById('copy');
+  button.addEventListener('click', () => {
+    navigator.clipboard.writeText(document.getElementById('cmd').textContent)
+      .then(() => { button.textContent = 'Copied'; }, () => { button.textContent = 'Select and copy'; });
+  });
+</script>
 </body>
 </html>
