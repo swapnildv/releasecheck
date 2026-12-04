@@ -1,3 +1,4 @@
+import socket
 import subprocess
 import threading
 from http.client import HTTPConnection
@@ -97,5 +98,22 @@ def test_server_rejects_foreign_hosts():
         assert status({}) == 200
         assert status({"Host": "evil.example"}) == 403
     finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_idle_connection_does_not_block_others():
+    # Browsers open spare connections and send nothing on them.
+    server = make_server("<p>ok</p>")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    port = server.server_address[1]
+    idle = socket.create_connection(("127.0.0.1", port))
+    try:
+        connection = HTTPConnection("127.0.0.1", port, timeout=3)
+        connection.request("GET", "/")
+        assert connection.getresponse().status == 200
+        connection.close()
+    finally:
+        idle.close()
         server.shutdown()
         server.server_close()
